@@ -1,50 +1,132 @@
-# Welcome to your Expo app 👋
+# ✅ TodoApp — React Native · Expo · Firebase
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A full-stack mobile to-do list app built for iOS and Android. Features real-time cloud sync, per-user data isolation, and persistent authentication — all in a clean, dark-themed UI.
 
-## Get started
+---
 
-1. Install dependencies
+## 📱 About
 
-   ```bash
-   npm install
-   ```
+This project was built as part of my personal portfolio to demonstrate end-to-end mobile development with React Native. It covers the full stack of a production-ready app: authentication, a cloud database, real-time data sync, and a polished UI with a utility-first styling approach.
 
-2. Start the app
+**Key highlights:**
 
-   ```bash
-   npx expo start
-   ```
+- Users can sign up, log in, and stay logged in across sessions
+- Tasks are private — each user only sees their own todos
+- Changes sync instantly to the cloud with no refresh needed
+- Clean dark UI with filter tabs, empty states, and inline error handling
 
-In the output, you'll find options to open the app in a
+---
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## 🛠 Tech Stack
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+| Layer       | Technology                                                                        |
+| ----------- | --------------------------------------------------------------------------------- |
+| Framework   | [Expo](https://expo.dev) ~52 + [Expo Router](https://expo.github.io/router) v4    |
+| Styling     | [NativeWind](https://nativewind.dev) v4 (Tailwind CSS for React Native)           |
+| Database    | [Cloud Firestore](https://firebase.google.com/docs/firestore)                     |
+| Auth        | [Firebase Authentication](https://firebase.google.com/docs/auth) (Email/Password) |
+| Persistence | AsyncStorage via `getReactNativePersistence`                                      |
+| Language    | TypeScript                                                                        |
 
-## Get a fresh project
+---
 
-When you're ready, run:
+## ✨ Features
+
+- 🔐 **Authentication** — Sign up, sign in, sign out with Firebase Auth
+- ☁️ **Real-time sync** — Firestore `onSnapshot` listener keeps todos live
+- 🔒 **Per-user data** — Todos are scoped by `uid`, enforced by Firestore rules
+- ➕ **Add tasks** — Type and press Enter or tap the `+` button
+- ✅ **Complete tasks** — Tap the circle to toggle done/undone
+- 🗑 **Delete tasks** — Remove any task with one tap
+- 🔍 **Filter tabs** — View All, Active, or Done tasks
+- 💾 **Persistent sessions** — Auth state survives app restarts via AsyncStorage
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js 18+
+- Expo CLI: `npm install -g expo-cli`
+- A [Firebase project](https://console.firebase.google.com) with Firestore and Email/Password Auth enabled
+
+### Installation
 
 ```bash
-npm run reset-project
+# 1. Clone the repo
+git clone https://github.com/yourusername/todo-app.git
+cd todo-app
+
+# 2. Install dependencies
+npm install
+
+# 3. Set up environment variables
+cp .env.example .env
+# Fill in your Firebase config values in .env
+
+# 4. Start the dev server
+npx expo start --dev-client
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### Environment Variables
 
-## Learn more
+Create a `.env` file in the project root (see `.env.example`):
 
-To learn more about developing your project with Expo, look at the following resources:
+```env
+EXPO_PUBLIC_FIREBASE_API_KEY=...
+EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=...
+EXPO_PUBLIC_FIREBASE_PROJECT_ID=...
+EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=...
+EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=...
+EXPO_PUBLIC_FIREBASE_APP_ID=...
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+---
 
-## Join the community
+## 🗂 Project Structure
 
-Join our community of developers creating universal apps.
+```
+todo-app/
+├── app/
+│   ├── (auth)/
+│   │   ├── _layout.tsx       # Auth route group layout
+│   │   ├── login.tsx         # Login screen
+│   │   └── signup.tsx        # Sign up screen
+│   ├── _layout.tsx           # Root layout + auth redirect logic
+│   └── index.tsx             # Main todo screen
+├── components/
+│   ├── TodoItem.tsx          # Single todo row component
+│   └── AddTodoInput.tsx      # Input + add button
+├── context/
+│   └── AuthContext.tsx       # Global auth state via React Context
+├── hooks/
+│   └── useTodos.ts           # CRUD + real-time Firestore hook
+├── lib/
+│   ├── firebase.ts           # Firebase app + auth + db initialization
+│   ├── auth.ts               # Auth service (signIn, signUp, logOut)
+│   └── todos.ts              # Firestore service (subscribe, add, toggle, delete)
+└── .env.example              # Environment variable template
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+---
+
+## 🔒 Firestore Security Rules
+
+```js
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /todos/{todoId} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == resource.data.uid;
+    }
+  }
+}
+```
+
+---
+
+## 📄 License
+
+MIT — feel free to use this project as a reference or starting point.
